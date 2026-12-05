@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="az">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Menyu</title>
+<script>try{if(parent!==window&&parent.__rpFetch)window.fetch=parent.__rpFetch}catch(e){}</script>
+<style>
+:root { --bg:#faf7f2; --card:#fff; --text:#1f1a14; --muted:#7a6f63; --accent:#9a3412; --border:#eadfd2; --promo:#b45309; --promo-bg:#fef3c7; }
+@media (prefers-color-scheme: dark) { :root { --bg:#14110e; --card:#1e1a16; --text:#f5efe8; --muted:#b3a698; --accent:#fb923c; --border:#2f2822; --promo:#fbbf24; --promo-bg:#3a2a0b; } }
+* { box-sizing: border-box; } body { margin:0; background:var(--bg); color:var(--text); font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; }
+header { padding:22px 16px 14px; text-align:center; } h1 { margin:0; font-size:24px; } .sub { color:var(--muted); font-size:13px; }
+.promo-banner { margin:0 16px 6px; padding:10px 14px; border-radius:12px; background:var(--promo-bg); color:var(--promo); font-weight:600; font-size:14px; text-align:center; }
+.cats { display:flex; gap:8px; overflow-x:auto; padding:6px 16px 10px; position:sticky; top:0; background:var(--bg); z-index:2; }
+.cats a { flex-shrink:0; padding:7px 14px; border-radius:999px; border:1px solid var(--border); color:var(--text); text-decoration:none; font-size:13px; background:var(--card); }
+main { padding:0 16px 150px; max-width:640px; margin:0 auto; }
+.sec { margin:28px 0 0; padding-bottom:6px; border-bottom:2px solid var(--accent); color:var(--accent); font-weight:800; font-size:13px; letter-spacing:.06em; text-transform:uppercase; }
+h2 { font-size:17px; margin:22px 0 8px; scroll-margin-top:60px; }
+.item { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:12px 14px; margin-bottom:8px; display:flex; gap:12px; align-items:center; }
+.item .ph { width:76px; height:76px; flex:0 0 76px; border-radius:10px; object-fit:cover; background:var(--bg); }
+.item .body { flex:1; min-width:0; }
+.item .d { color:var(--muted); font-size:13px; } .item .p { font-weight:700; color:var(--accent); white-space:nowrap; }
+.item .old { text-decoration:line-through; color:var(--muted); font-weight:400; font-size:13px; margin-right:4px; }
+.item .badge { display:inline-block; font-size:11px; font-weight:700; color:var(--promo); background:var(--promo-bg); border-radius:6px; padding:1px 6px; margin-left:6px; }
+.qty { display:flex; align-items:center; gap:6px; margin-top:6px; }
+.qty button { flex:0 0 auto; width:34px; height:34px; padding:0; max-width:none; border-radius:50%; font-size:18px; line-height:1; }
+.qty b { min-width:18px; text-align:center; }
+.add { flex:0 0 auto !important; max-width:none !important; padding:6px 12px !important; font-size:13px; margin-top:6px; }
+.bar { position:fixed; bottom:0; left:0; right:0; background:var(--card); border-top:1px solid var(--border); padding:10px 16px calc(10px + env(safe-area-inset-bottom)); display:flex; gap:8px; justify-content:center; flex-wrap:wrap; z-index:5; }
+button { font:inherit; padding:12px 14px; border-radius:10px; border:1px solid var(--border); background:var(--card); color:var(--text); cursor:pointer; flex:1; max-width:200px; font-weight:600; }
+button.primary { background:var(--accent); border-color:var(--accent); color:#fff; }
+button:disabled { opacity:.5; cursor:default; }
+.cart-btn { flex-basis:100%; max-width:616px; display:none; justify-content:space-between; }
+.cart-btn.show { display:flex; }
+.modal { position:fixed; inset:0; background:rgba(0,0,0,.5); display:none; align-items:flex-end; justify-content:center; z-index:10; }
+.modal.open { display:flex; } .sheet { background:var(--card); width:100%; max-width:520px; border-radius:16px 16px 0 0; padding:20px; max-height:88vh; overflow:auto; }
+.line { display:flex; justify-content:space-between; gap:10px; padding:8px 0; border-bottom:1px solid var(--border); align-items:center; }
+.total { display:flex; justify-content:space-between; font-weight:800; font-size:18px; margin:12px 0; }
+.stars { display:flex; gap:6px; justify-content:center; margin:12px 0; } .stars button { font-size:28px; padding:6px; max-width:56px; background:none; border:none; color:var(--muted); }
+.stars button.on { color:#f59e0b; } textarea { width:100%; border:1px solid var(--border); border-radius:10px; padding:10px; font:inherit; background:var(--bg); color:var(--text); }
+.toast { position:fixed; top:16px; left:50%; transform:translateX(-50%); background:var(--text); color:var(--bg); padding:10px 16px; border-radius:10px; display:none; z-index:20; max-width:90vw; text-align:center; }
+.status { padding:12px; border-radius:10px; background:var(--bg); text-align:center; margin-top:10px; }
+.google { display:block; text-align:center; margin-top:12px; padding:12px; border-radius:10px; background:#1a73e8; color:#fff; font-weight:700; text-decoration:none; }
+footer { text-align:center; padding:26px 0 0; font-size:12px; color:var(--muted); }
+footer .by { display:inline-flex; align-items:center; gap:6px; }
+footer img { width:18px; height:18px; border-radius:5px; }
+</style>
+</head>
+<body>
+<header><h1 id="rn">Menyu</h1><div class="sub" id="tn"></div></header>
+<div id="promo"></div>
+<nav class="cats" id="cats"></nav>
+<main id="list"><p class="sub" style="text-align:center">Yüklənir...</p></main>
+<div class="bar"><button class="primary cart-btn" id="cart-btn"><span id="cart-n">Səbət</span><span id="cart-sum"></span></button><button id="call">Ofisiantı çağır</button><button id="bill">Hesabı istə</button><button id="fb">Rəy yaz</button></div>
+<div class="modal" id="m"><div class="sheet" id="m-body"></div></div>
+<div class="toast" id="toast"></div>
+<script>
+const tableId = (location.hash.slice(1) || '1');
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const toast = (t) => { const el = $('toast'); el.textContent = t; el.style.display = 'block'; clearTimeout(toast.t); toast.t = setTimeout(() => el.style.display = 'none', 3200); };
+const post = (p, b) => fetch('/api/public/' + p, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(b) })
+  .then(async (r) => { const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || 'Xəta baş verdi'); return j; });
+const sheet = (html) => { $('m-body').innerHTML = html; $('m').classList.add('open'); };
+const close = () => $('m').classList.remove('open');
+$('m').onclick = (e) => { if (e.target === $('m')) close(); };
+
+let D = null, cur = '';
+const cart = {}; // id -> qty
+const price = (i) => i.promo_price ?? i.price;
+const money = (x) => `${(Math.round(x * 100) / 100).toFixed(2)} ${cur}`;
+const byId = (id) => D.items.find((i) => i.id === id);
+
+function render() {
+  const cats = D.categories.filter((c) => D.items.some((i) => i.category_id === c.id));
+  $('cats').innerHTML = cats.map((c) => `<a href="#c${c.id}">${esc(c.name)}</a>`).join('');
+  const SEC = { kitchen: 'Mətbəx', dessert: 'Desertlər', bar: 'Bar: isti və soyuq içkilər' };
+  const secs = new Set(cats.map((c) => c.section));
+  let last = null;
+  $('list').innerHTML = (cats.map((c) => {
+    const head = secs.size > 1 && c.section !== last ? `<div class="sec">${SEC[c.section] || ''}</div>` : '';
+    last = c.section;
+    return head + `<h2 id="c${c.id}">${esc(c.name)}</h2>` + D.items.filter((i) => i.category_id === c.id).map((i) => `<div class="item">
+      ${i.photo ? `<img class="ph" src="${esc(i.photo)}" alt="${esc(i.name)}" loading="lazy">` : ''}
+      <div class="body"><div>${esc(i.name)}${i.promo_pct ? `<span class="badge">-${i.promo_pct}%</span>` : ''}</div>${i.description ? `<div class="d">${esc(i.description)}</div>` : ''}
+        ${D.qr_ordering ? (cart[i.id] ? `<div class="qty"><button data-m="${i.id}">−</button><b>${cart[i.id]}</b><button data-p="${i.id}">+</button></div>` : `<button class="add" data-p="${i.id}">+ Səbətə</button>`) : ''}</div>
+      <div class="p">${i.promo_price != null ? `<span class="old">${i.price.toFixed(2)}</span>` : ''}${price(i).toFixed(2)} ${esc(cur)}</div></div>`).join('');
+  }).join('') || '<p class="sub" style="text-align:center">Menyu hələ hazırlanır</p>') + '<footer><span class="by"><img src="icon.svg" alt="">RestoPult ilə işləyir</span></footer>';
+  document.querySelectorAll('[data-p]').forEach((b) => b.onclick = () => { const id = +b.dataset.p; cart[id] = Math.min(20, (cart[id] || 0) + 1); render(); });
+  document.querySelectorAll('[data-m]').forEach((b) => b.onclick = () => { const id = +b.dataset.m; cart[id] = (cart[id] || 0) - 1; if (cart[id] <= 0) delete cart[id]; render(); });
+  const n = Object.values(cart).reduce((a, x) => a + x, 0);
+  $('cart-btn').classList.toggle('show', n > 0);
+  $('cart-n').textContent = `Səbət: ${n} məhsul`;
+  $('cart-sum').textContent = money(Object.entries(cart).reduce((a, [id, q]) => a + price(byId(+id)) * q, 0));
+}
+
+fetch('/api/public/menu/' + tableId).then((r) => r.json()).then((d) => {
+  D = d; cur = d.currency;
+  document.title = d.restaurant + ' - Menyu';
+  $('rn').textContent = d.restaurant;
+  $('tn').textContent = d.table ? 'Masa ' + d.table.name : '';
+  if (d.promos && d.promos.length) $('promo').innerHTML = d.promos.map((p) => `<div class="promo-banner">${esc(p.name)}: -${p.pct}%${p.end_time ? ` · saat ${esc(p.end_time)}-dək` : ''}</div>`).join('');
+  render();
+}).catch(() => { $('list').innerHTML = '<p class="sub" style="text-align:center">Menyu yüklənmədi. İnterneti yoxlayıb səhifəni yeniləyin.</p>'; });
+
+$('cart-btn').onclick = () => {
+  const lines = Object.entries(cart).map(([id, q]) => ({ i: byId(+id), q }));
+  const total = lines.reduce((a, l) => a + price(l.i) * l.q, 0);
+  sheet(`<h3 style="margin:0 0 6px">Sifarişiniz</h3>${lines.map((l) => `<div class="line"><span>${esc(l.i.name)} × ${l.q}</span><b>${money(price(l.i) * l.q)}</b></div>`).join('')}
+    <div class="total"><span>Cəmi</span><span>${money(total)}</span></div>
+    <textarea id="note" rows="2" placeholder="Qeyd (məs. acı olmasın)"></textarea>
+    <p class="sub">Sifariş ofisianta gedir. Ofisiant təsdiqləyəndən sonra hazırlanmağa başlayır. Yekun qiymət hesabda göstərilir.</p>
+    <div style="display:flex;gap:8px"><button id="c-x">Bağla</button><button class="primary" id="c-ok">Sifarişi göndər</button></div><div id="c-st"></div>`);
+  $('c-x').onclick = close;
+  $('c-ok').onclick = async () => {
+    $('c-ok').disabled = true;
+    try {
+      const r = await post('order', { table_id: +tableId, items: lines.map((l) => ({ id: l.i.id, qty: l.q })), note: $('note').value });
+      for (const k of Object.keys(cart)) delete cart[k];
+      render();
+      $('c-st').innerHTML = `<div class="status" id="st-msg">${esc(r.message)}</div>`;
+      $('c-ok').style.display = 'none';
+      poll(r.id, r.token);
+    } catch (e) { $('c-st').innerHTML = `<div class="status">${esc(e.message)}</div>`; $('c-ok').disabled = false; }
+  };
+};
+function poll(id, token, n = 0) {
+  if (n > 60) return;
+  setTimeout(async () => {
+    try {
+      const r = await fetch(`/api/public/order/${id}?t=${encodeURIComponent(token)}`).then((x) => x.json());
+      if (r.status === 'accepted') { const t = 'Sifarişiniz qəbul edildi və hazırlanır. Nuş olsun!'; toast(t); const el = $('st-msg'); if (el) el.textContent = t; return; }
+      if (r.status === 'rejected') { const t = 'Ofisiant sifarişi təsdiqləmədi. Zəhmət olmasa, ofisiantla danışın.'; toast(t); const el = $('st-msg'); if (el) el.textContent = t; return; }
+    } catch {}
+    poll(id, token, n + 1);
+  }, 5000);
+}
+
+$('call').onclick = () => post('call', { table_id: tableId, type: 'waiter' }).then((r) => toast(r.message || 'Göndərildi')).catch((e) => toast(e.message));
+$('bill').onclick = () => post('call', { table_id: tableId, type: 'bill' }).then((r) => toast(r.message || 'Göndərildi')).catch((e) => toast(e.message));
+$('fb').onclick = () => {
+  let rating = 5;
+  sheet(`<h3 style="margin:0;text-align:center">Xidmətimizi qiymətləndirin</h3><div class="stars" id="stars"></div><textarea id="txt" rows="3" placeholder="Fikirləriniz (istəyə görə)"></textarea>
+    <div style="display:flex;gap:8px;margin-top:12px"><button id="mc">Bağla</button><button class="primary" id="ms">Göndər</button></div>`);
+  const draw = () => { $('stars').innerHTML = [1, 2, 3, 4, 5].map((n) => `<button data-n="${n}" class="${n <= rating ? 'on' : ''}" aria-label="${n} ulduz">★</button>`).join(''); $('stars').querySelectorAll('button').forEach((b) => b.onclick = () => { rating = +b.dataset.n; draw(); }); };
+  draw();
+  $('mc').onclick = close;
+  $('ms').onclick = async () => {
+    try {
+      const r = await post('feedback', { table_id: tableId, rating, text: $('txt').value });
+      if (r.review_url) {
+        sheet(`<h3 style="margin:0;text-align:center">Təşəkkür edirik!</h3><p style="text-align:center">Bəyəndiyinizə şadıq. Bir dəqiqənizi ayırıb Google-da da paylaşsanız, başqaları da bizi tapar.</p>
+          <a class="google" id="g-go" href="${esc(r.review_url)}" target="_blank" rel="noopener">Google-da rəy yaz</a><div style="display:flex;margin-top:10px"><button id="g-x" style="max-width:none">Sonra</button></div>`);
+        $('g-go').onclick = () => { post('review-click', { feedback_id: r.feedback_id }).catch(() => {}); setTimeout(close, 300); };
+        $('g-x').onclick = close;
+      } else { close(); toast(rating <= 3 ? 'Təşəkkür edirik. Rəyiniz birbaşa rəhbərliyə çatdırıldı, mütləq nəzərə alacağıq.' : 'Təşəkkür edirik! Rəyiniz rəhbərliyə çatdırıldı.'); }
+    } catch (e) { toast(e.message); }
+  };
+};
+</script>
+</body>
+</html>

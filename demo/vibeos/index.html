@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="az">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VIBE OS demo</title>
+<style>
+/* Telefon çərçivəsi: kompüterdə tətbiq telefon ölçüsündə, telefonda tam ekran */
+:root{color-scheme:dark}
+html,body{height:100%;margin:0;background:#0b0a10;color:#eee;font:14px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.bar{display:flex;align-items:center;gap:10px;height:56px;padding:0 max(12px,2vw);border-bottom:1px solid #24222e;box-sizing:border-box}
+.bar a{display:inline-flex;align-items:center;min-height:40px;padding:0 12px;border-radius:10px;background:#1a1822;color:#fff;text-decoration:none;border:1px solid #2c2938}
+.bar span{color:#a19eb0}.bar b{color:#fff}
+.stage{height:calc(100% - 56px);display:grid;place-items:center;background:radial-gradient(ellipse at 50% 30%,#2a1f0d 0,#0b0a10 60%)}
+.phone{width:390px;height:min(820px,calc(100% - 32px));border-radius:42px;border:10px solid #000;box-shadow:0 0 0 2px #2b2833,0 30px 80px rgba(0,0,0,.6);overflow:hidden;background:#0b0a10}
+iframe{width:100%;height:100%;border:0;display:block}
+@media(max-width:520px){.stage{display:block}.phone{width:100%;height:100%;border:0;border-radius:0;box-shadow:none}.bar span{display:none}}
+</style>
+</head>
+<body>
+<div class="bar"><a href="../index.html">← Kataloq</a><span><b>VIBE OS</b> · canlı demo, nümunə məlumatlar. Dili seçib "Demonu aç" basın.</span></div>
+<div class="stage"><div class="phone"><iframe src="app.html" title="VIBE OS"></iframe></div></div>
+</body>
+</html>

@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="az">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RestoPult demo</title>
+<meta name="theme-color" content="#111827">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+<style>
+/* Demo örtüyü: real RestoPult interfeysinin üstündə kiçik idarə paneli */
+.dm-bar{position:relative;z-index:60;display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px max(12px,2vw);background:#0b0d12;color:#e8e9ee;font:14px/1.3 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;border-bottom:1px solid #262a35}
+.dm-bar a,.dm-bar button,.dm-bar label{display:inline;margin:0}
+.dm-bar select,.dm-bar .dm-btn,.dm-bar .dm-back{width:auto!important;margin:0}
+.dm-bar select{font:inherit;color:inherit}
+.dm-back{display:inline-flex;align-items:center;gap:6px;text-decoration:none;padding:8px 10px;border-radius:8px;background:#1b1f29}
+.dm-tag{color:#9aa0ae}
+.dm-tag b{color:#fff}
+.dm-sp{flex:1}
+.dm-bar label{display:inline;margin:0}
+.dm-bar select,.dm-bar .dm-btn,.dm-bar .dm-back{width:auto!important;margin:0}
+.dm-bar select{background:#1b1f29;border:1px solid #333a49;border-radius:8px;padding:8px;min-height:40px}
+.dm-btn{background:#1b1f29;border:1px solid #333a49;border-radius:8px;padding:8px 12px;min-height:40px;cursor:pointer}
+.dm-btn:hover{border-color:#5b6477}
+.dm-fab{position:fixed;right:16px;bottom:16px;z-index:70;display:flex;align-items:center;gap:8px;padding:12px 16px;border-radius:999px;border:0;background:#2aabee;color:#fff;font:600 15px system-ui,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.35);cursor:pointer}
+.dm-fab i{font-style:normal;background:#e11d48;border-radius:999px;min-width:22px;padding:1px 6px;font-size:13px;text-align:center}
+.dm-fab i:empty{display:none}
+.dm-tg{position:fixed;right:16px;bottom:76px;z-index:71;width:min(380px,calc(100vw - 32px));height:min(600px,calc(100vh - 140px));display:none;flex-direction:column;border-radius:18px;overflow:hidden;background:#0e1621;color:#e9edf2;font:14px/1.4 system-ui,-apple-system,sans-serif;box-shadow:0 18px 50px rgba(0,0,0,.5)}
+.dm-tg.open{display:flex}
+.dm-tg header{display:flex;align-items:center;gap:10px;padding:12px 14px;background:#17212b}
+.dm-tg header b{display:block}
+.dm-tg header small{color:#7f91a4}
+.dm-av{width:38px;height:38px;border-radius:50%;background:#be123c;display:grid;place-items:center;font-weight:800;color:#fff}
+.dm-tg .x{margin-left:auto;background:none;border:0;color:#9fb0c2;font-size:22px;cursor:pointer;min-width:40px;min-height:40px}
+.dm-feed{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:8px;background:#0e1621}
+.dm-msg{align-self:flex-start;max-width:92%;background:#182533;border-radius:12px 12px 12px 4px;padding:8px 10px;white-space:pre-wrap;overflow-wrap:anywhere}
+.dm-msg time{display:block;text-align:right;color:#6d8094;font-size:12px;margin-top:2px}
+.dm-msg .kb{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}
+.dm-msg .kb button{background:#243447;border:0;border-radius:8px;color:#6ab7ff;padding:9px;font:600 14px system-ui,sans-serif;cursor:pointer;min-height:40px}
+.dm-msg .kb button:disabled{opacity:.5;cursor:default}
+.dm-hint{color:#7f91a4;text-align:center;font-size:13px;padding:8px}
+.dm-phone{position:fixed;inset:0;z-index:80;display:none;place-items:center;background:rgba(5,7,12,.7)}
+.dm-phone.open{display:grid}
+.dm-phone .frame{position:relative;width:min(390px,94vw);height:min(780px,90vh);border-radius:36px;border:10px solid #111;background:#fff;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.6)}
+.dm-phone iframe{width:100%;height:100%;border:0}
+.dm-phone .cap{position:fixed;top:12px;left:16px;right:16px;z-index:2;display:flex;justify-content:space-between;align-items:center;color:#fff;font:14px system-ui,sans-serif}
+.dm-phone .cap button{background:#fff;color:#111;border:0;border-radius:8px;padding:8px 12px;cursor:pointer;font:600 14px system-ui,sans-serif}
+.dm-load{position:fixed;inset:0;display:grid;place-items:center;background:#0b0d12;color:#e8e9ee;font:16px system-ui,sans-serif;z-index:90}
+.dm-load div{text-align:center}
+.dm-load img{width:64px;height:64px;margin-bottom:12px}
+@media(max-width:640px){.dm-tag{display:none}.dm-fab span{display:none}}
+</style>
+</head>
+<body>
+<div class="dm-load" id="dm-load"><div><img src="icon.svg" alt=""><div>RestoPult demo açılır...</div><div class="small" style="color:#9aa0ae;margin-top:6px">Nümunə restoran məlumatları hazırlanır</div></div></div>
+<div class="dm-bar" id="dm-bar">
+  <a class="dm-back" href="../index.html">← Kataloq</a>
+  <span class="dm-tag"><b>RestoPult</b> · canlı demo, nümunə məlumatlar</span>
+  <span class="dm-sp"></span>
+  <label for="dm-role" class="dm-tag">Kim kimi baxırsınız:</label>
+  <select id="dm-role">
+    <option value="1111">Sahib</option><option value="2222">Menecer</option><option value="3333">Kassir</option><option value="4444">Ofisiant</option><option value="6666">Aşpaz</option><option value="7777">Anbardar</option><option value="8888">Mühasib</option>
+  </select>
+  <button class="dm-btn" id="dm-qr" type="button">Müştəri QR menyusu</button>
+  <button class="dm-btn" id="dm-reset" type="button">Demonu sıfırla</button>
+</div>
+<div id="app"></div>
+<div id="modal-root"></div>
+<div id="toast-root"></div>
+<button class="dm-fab" id="dm-fab" type="button" aria-label="Rəhbərin Telegram-ı">✈ <span>Rəhbərin Telegram-ı</span><i id="dm-unread"></i></button>
+<section class="dm-tg" id="dm-tg" aria-label="Telegram bildirişləri">
+  <header><div class="dm-av">RP</div><div><b>RestoPult Bot</b><small>rəhbərin telefonu</small></div><button class="x" id="dm-tgx" aria-label="Bağla">×</button></header>
+  <div class="dm-feed" id="dm-feed"><div class="dm-hint">Sistemdə ləğv, endirim, kassa fərqi, gecikmə kimi hadisələr baş verəndə bildiriş bura gəlir. Məsələn: Ofisiant kimi daxil olun, sifarişdən məhsul ləğv edin.</div></div>
+</section>
+<div class="dm-phone" id="dm-phone"><div class="frame"><div class="cap"><span>Müştərinin telefonu (masa QR kodu)</span><button type="button" id="dm-phx">Bağla</button></div><iframe id="dm-ifr" title="QR menyu"></iframe></div></div>
+<script src="sql.js"></script>
+<script src="backend.js"></script>
+<script>
+{
+  // localStorage bəzi brauzerlərdə bağlı ola bilər: yaddaşda saxlayan əvəz
+  let ls = null; try { ls = window.localStorage; ls.setItem('_t', '1'); ls.removeItem('_t'); } catch (e) { ls = null; }
+  if (!ls) { const m = {}; const st = { getItem: (k) => (k in m ? m[k] : null), setItem: (k, v) => { m[k] = String(v); }, removeItem: (k) => { delete m[k]; } };
+    try { Object.defineProperty(window, 'localStorage', { configurable: true, value: new Proxy(st, { get: (t, k) => (k in t ? t[k] : m[k]), set: (t, k, v) => { m[k] = String(v); return true; }, deleteProperty: (t, k) => { delete m[k]; return true; } }) }); } catch (e) {} }
+
+  const KEY = 'rpDemoDb', DAY = new Date().toDateString();
+  const save = () => { try { const b = window.__rpBackend && globalThis.__rpdb._db.export(); globalThis.__rpdb._cache.clear(); if (!b) return; let s = ''; for (let i = 0; i < b.length; i += 0x8000) s += String.fromCharCode.apply(null, b.subarray(i, i + 0x8000)); window.localStorage.setItem(KEY, DAY + '|' + btoa(s)); } catch (e) {} };
+  let saveT = null; const queueSave = () => { clearTimeout(saveT); saveT = setTimeout(save, 1200); };
+  try { const raw = window.localStorage.getItem(KEY); if (raw && raw.startsWith(DAY + '|')) { const bin = atob(raw.slice(DAY.length + 1)); const u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); globalThis.__rpInit = u; } } catch (e) {}
+
+  // Telegram simulyasiyası
+  const feed = document.getElementById('dm-feed'), tg = document.getElementById('dm-tg'), unread = document.getElementById('dm-unread');
+  let n = 0;
+  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const tgHtml = (t) => esc(t).replace(/&lt;(\/?)b&gt;/g, '<$1b>').replace(/&lt;(\/?)i&gt;/g, '<$1i>').replace(/&amp;(amp|lt|gt|quot|#39);/g, '&$1;');
+  const pushMsg = (text, opts = {}) => {
+    const el = document.createElement('div'); el.className = 'dm-msg';
+    const t = new Date(); const hm = String(t.getHours()).padStart(2, '0') + ':' + String(t.getMinutes()).padStart(2, '0');
+    el.innerHTML = tgHtml(text) + (opts.buttons ? '<div class="kb">' + opts.buttons.flat().map((b) => `<button type="button" data-cb="${esc(b.callback_data)}">${esc(b.text)}</button>`).join('') + '</div>' : '') + `<time>${hm}</time>`;
+    feed.appendChild(el); feed.scrollTop = feed.scrollHeight;
+    if (!tg.classList.contains('open')) { n++; unread.textContent = n; }
+  };
+  feed.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-cb]'); if (!b) return;
+    const [kind, id, val] = b.dataset.cb.split(':');
+    if (kind !== 'ap') return;
+    const r = window.__rpBackend.S.decideApproval(Number(id), val === '1', 'Səlim Həsənov (Telegram)', null);
+    const label = r.already ? 'Artıq qərar verilib' : r.status === 'approved' ? 'TƏSDİQLƏNDİ' : r.status === 'rejected' ? 'RƏDD EDİLDİ' : 'Xəta: ' + (r.error || '');
+    b.parentElement.querySelectorAll('button').forEach((x) => { x.disabled = true; });
+    const s = document.createElement('div'); s.innerHTML = `<b>${esc(label)}</b> (Telegram-dan)`; b.parentElement.after(s);
+    queueSave(); if (typeof route === 'function') route();
+  });
+  document.getElementById('dm-fab').onclick = () => { tg.classList.toggle('open'); n = 0; unread.textContent = ''; feed.scrollTop = feed.scrollHeight; };
+  document.getElementById('dm-tgx').onclick = () => tg.classList.remove('open');
+
+  // "Server" sorğuları brauzerin içində işləyir
+  const realFetch = window.fetch.bind(window);
+  const local = async (input, init = {}) => {
+    const url = typeof input === 'string' ? input : input.url;
+    const u = new URL(url, location.href);
+    const i = u.pathname.indexOf('/api/');
+    if (i < 0 || !window.__rpBackend) return realFetch(input, init);
+    const method = (init.method || 'GET').toUpperCase();
+    let body = {}; try { body = init.body ? JSON.parse(init.body) : {}; } catch (e) {}
+    const [status, data] = await window.__rpBackend.handle(method, u.pathname.slice(i) + u.search, init.headers || {}, body);
+    if (method !== 'GET') queueSave();
+    return new Response(JSON.stringify(data), { status, headers: { 'Content-Type': 'application/json' } });
+  };
+  window.__rpFetch = local; window.fetch = local;
+
+  const loadScript = (src) => new Promise((ok, bad) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = bad; document.body.appendChild(s); });
+  const login = async (pin) => {
+    const [st, r] = await window.__rpBackend.handle('POST', '/api/login', {}, { pin });
+    if (st === 200) { window.localStorage.rpToken = r.token; history.replaceState(null, '', location.pathname); }
+  };
+
+  (async () => {
+    window.__rpBackend = await RestoDemo.boot();
+    window.__rpBackend.setSender(async (text, opts) => pushMsg(text, opts));
+    window.__rpBackend.setSetting('restaurant_name', 'Dadlı Künc Restoranı'); window.__rpBackend.setSetting('qr_ordering', '1');
+    if (!window.localStorage.rpToken) await login('1111');
+    else { const [st] = await window.__rpBackend.handle('GET', '/api/me', { authorization: 'Bearer ' + window.localStorage.rpToken }); if (st !== 200) await login('1111'); }
+    pushMsg('<b>RestoPult Bot qoşuldu</b>\nBu, rəhbərin telefonudur. Restoranda baş verən vacib hadisələr, təsdiq sorğuları və gündəlik hesabat bura gəlir.');
+    for (const a of window.__rpBackend.q.all("SELECT * FROM approvals WHERE status='pending' ORDER BY id")) pushMsg(`<b>Təsdiq tələb olunur #${a.id}</b>\n${a.summary || ''}`, { buttons: [[{ text: 'Təsdiq et', callback_data: `ap:${a.id}:1` }, { text: 'Rədd et', callback_data: `ap:${a.id}:0` }]] });
+    n = window.__rpBackend.q.get("SELECT COUNT(*) c FROM approvals WHERE status='pending'").c; unread.textContent = n || '';
+    for (const s of ['app.js', 'app2.js', 'app3.js']) await loadScript(s);
+    document.getElementById('dm-load').remove();
+    save();
+  })().catch((e) => { document.getElementById('dm-load').innerHTML = '<div>Demo açılmadı: ' + esc(e.message) + '</div>'; console.error(e); });
+
+  document.getElementById('dm-role').onchange = async (e) => { await login(e.target.value); location.hash = ''; if (typeof start === 'function') await start(); };
+  document.getElementById('dm-reset').onclick = () => { try { window.localStorage.removeItem(KEY); delete window.localStorage.rpToken; } catch (e) {} location.hash = ''; location.reload(); };
+
+  // QR menyu: müştərinin telefonunda açılır, eyni restoran bazası ilə
+  const phone = document.getElementById('dm-phone'), ifr = document.getElementById('dm-ifr');
+  const openMenu = (id) => { ifr.src = 'menu.html#' + (id || 1); phone.classList.add('open'); };
+  document.getElementById('dm-qr').onclick = () => openMenu(3);
+  document.getElementById('dm-phx').onclick = () => { phone.classList.remove('open'); ifr.src = 'about:blank'; if (typeof route === 'function') route(); };
+  document.addEventListener('click', (e) => { const a = e.target.closest('a[href^="menu.html#"]'); if (a) { e.preventDefault(); openMenu(a.getAttribute('href').split('#')[1]); } }, true);
+}
+</script>
+</body>
+</html>
